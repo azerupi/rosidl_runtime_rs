@@ -196,6 +196,13 @@ impl<T: SequenceAlloc> From<Vec<T>> for Sequence<T> {
     }
 }
 
+impl<T: SequenceAlloc + Copy> From<Sequence<T>> for Vec<T> {
+    fn from(seq: Sequence<T>) -> Vec<T> {
+        seq.as_slice().to_vec()
+        // seq drops here — sequence_fini() frees the C buffer
+    }
+}
+
 impl<T: SequenceAlloc> FromIterator<T> for Sequence<T> {
     fn from_iter<I>(iter: I) -> Self
     where
@@ -355,6 +362,12 @@ impl<T: SequenceAlloc, const N: usize> TryFrom<Vec<T>> for BoundedSequence<T, N>
         } else {
             Ok(BoundedSequence::from_iter(v))
         }
+    }
+}
+
+impl<T: SequenceAlloc + Copy, const N: usize> From<BoundedSequence<T, N>> for Vec<T> {
+    fn from(seq: BoundedSequence<T, N>) -> Vec<T> {
+        seq.as_slice().to_vec()
     }
 }
 
